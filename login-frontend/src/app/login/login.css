@@ -1,30 +1,21 @@
 /* ── WRAPPER — ocupa toda la pantalla ───────────────────────── */
 .login-wrapper {
   min-height: 100vh;
-  /* 100vh = 100% del alto de la ventana del navegador */
   display: flex;
   align-items: center;
-  /* centra verticalmente */
   justify-content: center;
-  /* centra horizontalmente */
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  /* gradiente diagonal de azul a violeta
-     135deg = diagonal de arriba-izquierda a abajo-derecha */
   padding: 20px;
-  /* espacio en los bordes para que en mobile no toque los bordes */
 }
 
 /* ── CARD — la caja blanca del formulario ────────────────────── */
 .login-card {
   background: white;
   border-radius: 16px;
-  /* bordes bien redondeados — look moderno */
   padding: 40px;
   width: 100%;
   max-width: 420px;
-  /* nunca más ancho que 420px — en pantallas grandes queda centrado */
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-  /* sombra pronunciada para que la card "flote" sobre el fondo */
 }
 
 /* ── HEADER — ícono, título y subtítulo ─────────────────────── */
@@ -36,7 +27,6 @@
 .login-icon {
   font-size: 48px;
   margin-bottom: 12px;
-  /* el emoji del candado grande arriba */
 }
 
 .login-title {
@@ -57,7 +47,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  /* espacio entre el ícono y el texto */
   padding: 12px 16px;
   border-radius: 8px;
   font-size: 14px;
@@ -66,11 +55,8 @@
 
 .alert-error {
   background-color: #fef2f2;
-  /* rojo muy claro de fondo */
   color: #dc2626;
-  /* rojo oscuro para el texto */
   border: 1px solid #fecaca;
-  /* borde rojo suave */
 }
 
 .alert-success {
@@ -82,7 +68,6 @@
 /* ── GRUPOS DE CAMPOS ────────────────────────────────────────── */
 .form-group {
   margin-bottom: 20px;
-  /* espacio entre cada campo del formulario */
 }
 
 .form-group label {
@@ -103,50 +88,40 @@
   color: #1a1a2e;
   background: #f9fafb;
   box-sizing: border-box;
-  /* incluye padding en el ancho total */
   transition: border-color 0.2s, box-shadow 0.2s;
-  /* transición suave al hacer focus */
   outline: none;
 }
 
 .form-group input:focus {
   border-color: #667eea;
-  /* borde azul-violeta al hacer focus */
   background: white;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
-  /* halo suave alrededor del input al hacer focus */
 }
 
 .form-group input.input-error {
   border-color: #dc2626;
-  /* borde rojo cuando hay error de validación */
   background: #fef2f2;
 }
 
 .form-group input.input-error:focus {
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
-  /* halo rojo cuando el campo con error tiene focus */
 }
 
 /* ── INPUT DEL CÓDIGO OTP ────────────────────────────────────── */
 .input-code {
   text-align: center;
   letter-spacing: 8px;
-  /* espacio entre cada dígito — da sensación de "celdas" */
   font-size: 24px !important;
   font-weight: 700 !important;
-  /* tipografía grande y bold para los números del código */
 }
 
 /* ── INPUT CON BOTÓN MOSTRAR/OCULTAR CONTRASEÑA ─────────────── */
 .input-with-toggle {
   position: relative;
-  /* necesario para posicionar el botón adentro del input */
 }
 
 .input-with-toggle input {
   padding-right: 48px;
-  /* espacio a la derecha para que el texto no tape el botón */
 }
 
 .toggle-password {
@@ -154,14 +129,12 @@
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  /* centra verticalmente el botón dentro del input */
   background: none;
   border: none;
   cursor: pointer;
   font-size: 18px;
   padding: 0;
   width: auto;
-  /* sobreescribe el width: 100% que heredaría de button */
   color: #666;
 }
 
@@ -171,14 +144,12 @@
   font-size: 12px;
   color: #dc2626;
   margin-top: 4px;
-  /* aparece justo debajo del input con error */
 }
 
 /* ── REMEMBER ME + LINK OLVIDÉ CONTRASEÑA ───────────────────── */
 .form-extras {
   display: flex;
   justify-content: space-between;
-  /* remember me a la izquierda, olvidé contraseña a la derecha */
   align-items: center;
   margin-bottom: 24px;
 }
@@ -196,7 +167,6 @@
   width: 16px;
   height: 16px;
   accent-color: #667eea;
-  /* color del checkbox cuando está marcado */
   cursor: pointer;
 }
 
@@ -221,7 +191,6 @@
   width: 100%;
   padding: 13px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  /* mismo gradiente que el fondo — coherencia visual */
   color: white;
   border: none;
   border-radius: 8px;
@@ -232,7 +201,6 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  /* espacio entre el spinner y el texto */
   transition: opacity 0.2s, transform 0.1s;
   margin-bottom: 12px;
 }
@@ -240,12 +208,10 @@
 .btn-primary:hover:not(:disabled) {
   opacity: 0.92;
   transform: translateY(-1px);
-  /* sube 1px al hacer hover — efecto sutil de elevación */
 }
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(0);
-  /* vuelve a su posición al hacer click */
 }
 
 .btn-primary:disabled {
@@ -271,7 +237,6 @@
 .btn-secondary:hover {
   background: #667eea;
   color: white;
-  /* al hacer hover se rellena con el color del borde */
 }
 
 /* ── SPINNER DE CARGA ────────────────────────────────────────── */
@@ -281,7 +246,6 @@
   border: 2px solid rgba(255, 255, 255, 0.4);
   /* círculo semitransparente */
   border-top-color: white;
-  /* solo el borde superior es blanco sólido — crea el efecto de giro */
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   /* gira continuamente a 0.7s por vuelta */
@@ -290,14 +254,12 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
-  /* de 0° a 360° — una vuelta completa */
 }
 
 /* ── RESPONSIVE — mobile ─────────────────────────────────────── */
 @media (max-width: 480px) {
   .login-card {
     padding: 28px 20px;
-    /* menos padding en pantallas chicas */
     border-radius: 12px;
   }
 
@@ -309,6 +271,5 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
-    /* en mobile apilamos remember me y olvidé contraseña */
   }
 }
