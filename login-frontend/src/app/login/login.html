@@ -1,14 +1,266 @@
-<div class="login-container">
-  <h2>Login</h2>
-  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-    <div>
-      <label for="username">Username:</label>
-      <input type="text" id="username" formControlName="username" required>
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <!-- LOGO / TÍTULO -->
+    <div class="login-header">
+      <div class="login-icon">🔐</div>
+      <h1 class="login-title">
+        <!-- El título cambia según la pantalla activa -->
+        @switch (currentView()) {
+          @case ('login')  { Iniciar sesión }
+          @case ('forgot') { Recuperar contraseña }
+          @case ('verify') { Verificar código }
+          @case ('reset')  { Nueva contraseña }
+        }
+
+      </h1>
+      <p class="login-subtitle">
+        @switch (currentView()) {
+          @case ('login')  { Ingresá tus credenciales para continuar }
+          @case ('forgot') { Te enviaremos un código de verificación }
+          @case ('verify') { Ingresá el código que apareció en la consola }
+          @case ('reset')  { Elegí una contraseña segura }
+        }
+      </p>
     </div>
-    <div>
-      <label for="password">Password:</label>
-      <input type="password" id="password" formControlName="password" required>
-    </div>
-    <button type="submit" [disabled]="!loginForm.valid">Login</button>
-  </form>
+
+    <!-- MENSAJE DE ERROR — visible para el usuario -->
+    @if (errorMessage()) {
+      <div class="alert alert-error">
+        <span>⚠️</span>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- MENSAJE DE ÉXITO -->
+    @if (successMessage()) {
+      <div class="alert alert-success">
+        <span>✅</span>
+        <span>{{ successMessage() }}</span>
+      </div>
+    }
+
+    <!-- ══════════════════════════════════════════════
+         PANTALLA 1: LOGIN
+    ══════════════════════════════════════════════ -->
+    @if (currentView() === 'login') {
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+        <!-- CAMPO USERNAME -->
+        <div class="form-group">
+          <label for="username">Usuario</label>
+          <input
+            type="text"
+            id="username"
+            formControlName="username"
+            placeholder="Tu nombre de usuario"
+            [class.input-error]="loginForm_username?.invalid && loginForm_username?.touched"
+          >
+          <!-- Validación en tiempo real -->
+          @if (loginForm_username?.invalid && loginForm_username?.touched) {
+            <span class="field-error">El usuario es obligatorio</span>
+          }
+        </div>
+
+        <!-- CAMPO PASSWORD -->
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <div class="input-with-toggle">
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              id="password"
+              formControlName="password"
+              placeholder="Tu contraseña"
+              [class.input-error]="loginForm_password?.invalid && loginForm_password?.touched"
+            >
+            <button type="button" class="toggle-password" (click)="togglePassword()">
+              <!-- type="button" IMPORTANTE: sin esto el botón haría submit del form -->
+              {{ showPassword() ? '🙈' : '👁️' }}
+            </button>
+          </div>
+          @if (loginForm_password?.invalid && loginForm_password?.touched) {
+            <span class="field-error">La contraseña es obligatoria</span>
+          }
+        </div>
+
+        <!-- REMEMBER ME + OLVIDÉ CONTRASEÑA -->
+        <div class="form-extras">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="rememberMe">
+            <span>Recordarme</span>
+          </label>
+          <button type="button" class="link-button" (click)="setView('forgot')">
+            ¿Olvidaste tu contraseña?
+          </button>
+        </div>
+
+        <!-- BOTÓN SUBMIT CON LOADER -->
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="loginForm.invalid || isLoading()"
+        >
+          @if (isLoading()) {
+            <span class="spinner"></span>
+            Ingresando...
+          } @else {
+            Iniciar sesión
+          }
+        </button>
+
+      </form>
+    }
+
+    <!-- ══════════════════════════════════════════════
+         PANTALLA 2: OLVIDÉ MI CONTRASEÑA
+    ══════════════════════════════════════════════ -->
+    @if (currentView() === 'forgot') {
+      <form [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()">
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="tu@email.com"
+            [class.input-error]="forgotForm_email?.invalid && forgotForm_email?.touched"
+          >
+          @if (forgotForm_email?.invalid && forgotForm_email?.touched) {
+            <span class="field-error">
+              @if (forgotForm_email?.errors?.['required']) {
+                El email es obligatorio
+              }
+              @if (forgotForm_email?.errors?.['email']) {
+                El formato del email no es válido
+              }
+            </span>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="forgotForm.invalid || isLoading()"
+        >
+          @if (isLoading()) {
+            <span class="spinner"></span>
+            Enviando...
+          } @else {
+            Enviar código
+          }
+        </button>
+
+        <!-- Volver al login -->
+        <button type="button" class="btn-secondary" (click)="setView('login')">
+          ← Volver al login
+        </button>
+
+      </form>
+    }
+
+    <!-- ══════════════════════════════════════════════
+         PANTALLA 3: VERIFICAR CÓDIGO OTP
+    ══════════════════════════════════════════════ -->
+    @if (currentView() === 'verify') {
+      <form [formGroup]="verifyForm" (ngSubmit)="onVerifySubmit()">
+
+        <div class="form-group">
+          <label for="code">Código de verificación</label>
+          <input
+            type="text"
+            id="code"
+            formControlName="code"
+            placeholder="123456"
+            maxlength="6"
+            class="input-code"
+            [class.input-error]="verifyForm_code?.invalid && verifyForm_code?.touched"
+          >
+          @if (verifyForm_code?.invalid && verifyForm_code?.touched) {
+            <span class="field-error">
+              @if (verifyForm_code?.errors?.['required']) { El código es obligatorio }
+              @if (verifyForm_code?.errors?.['minlength'] || verifyForm_code?.errors?.['maxlength']) {
+                El código debe tener exactamente 6 dígitos
+              }
+              @if (verifyForm_code?.errors?.['pattern']) {
+                Solo se permiten números
+              }
+            </span>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="verifyForm.invalid || isLoading()"
+        >
+          @if (isLoading()) {
+            <span class="spinner"></span>
+            Verificando...
+          } @else {
+            Verificar código
+          }
+        </button>
+
+        <button type="button" class="btn-secondary" (click)="setView('forgot')">
+          ← Reenviar código
+        </button>
+
+      </form>
+    }
+
+    <!-- ══════════════════════════════════════════════
+         PANTALLA 4: NUEVA CONTRASEÑA
+    ══════════════════════════════════════════════ -->
+    @if (currentView() === 'reset') {
+      <form [formGroup]="resetForm" (ngSubmit)="onResetSubmit()">
+
+        <div class="form-group">
+          <label for="newPassword">Nueva contraseña</label>
+          <input
+            type="password"
+            id="newPassword"
+            formControlName="newPassword"
+            placeholder="Mínimo 8 caracteres"
+            [class.input-error]="resetForm_new?.invalid && resetForm_new?.touched"
+          >
+          @if (resetForm_new?.invalid && resetForm_new?.touched) {
+            <span class="field-error">
+              @if (resetForm_new?.errors?.['required']) { La contraseña es obligatoria }
+              @if (resetForm_new?.errors?.['minlength']) { Mínimo 8 caracteres }
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirmar contraseña</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            formControlName="confirmPassword"
+            placeholder="Repetí la contraseña"
+            [class.input-error]="resetForm_confirm?.touched && resetForm.errors?.['mismatch']"
+          >
+          @if (resetForm_confirm?.touched && resetForm.errors?.['mismatch']) {
+            <span class="field-error">Las contraseñas no coinciden</span>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="resetForm.invalid || isLoading()"
+        >
+          @if (isLoading()) {
+            <span class="spinner"></span>
+            Guardando...
+          } @else {
+            Cambiar contraseña
+          }
+        </button>
+
+      </form>
+    }
+
+  </div>
 </div>
