@@ -48,3 +48,15 @@ El sistema recargará automáticamente ante cualquier cambio en el código fuent
 ---
 
 Este proyecto es solo para fines educativos y de práctica.
+
+Proyecto Full Stack - Login con OTP
+
+Backend:
+- Django + DRF
+- JWT authentication
+- OTP para recuperación de contraseña
+
+Frontend:
+- Angular
+- Formularios reactivos
+- Flujo completo login / reset password
