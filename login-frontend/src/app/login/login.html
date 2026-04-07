@@ -5,7 +5,6 @@
     <div class="login-header">
       <div class="login-icon">🔐</div>
       <h1 class="login-title">
-        <!-- El título cambia según la pantalla activa -->
         @switch (currentView()) {
           @case ('login')  { Iniciar sesión }
           @case ('forgot') { Recuperar contraseña }
@@ -74,7 +73,6 @@
               [class.input-error]="loginForm_password?.invalid && loginForm_password?.touched"
             >
             <button type="button" class="toggle-password" (click)="togglePassword()">
-              <!-- type="button" IMPORTANTE: sin esto el botón haría submit del form -->
               {{ showPassword() ? '🙈' : '👁️' }}
             </button>
           </div>
