@@ -46,6 +46,16 @@ export class Login {
     confirmPassword: ['', Validators.required]
   }, { validators: this.passwordsMatch });
 
+  // ── HELPERS DE ESTADO ─────────────────────────────────────────
+  startLoading() {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+  }
+
+  stopLoading() {
+    this.isLoading.set(false);
+  }
+
   // ── VALIDADOR PERSONALIZADO ───────────────────────────────────
   passwordsMatch(group: FormGroup) {
     const nueva = group.get('newPassword')?.value;
@@ -53,7 +63,7 @@ export class Login {
     return nueva === confirmar ? null : { mismatch: true };
   }
 
-  // ── GETTERS — NUEVO ───────────────────────────────────────────
+  // ── GETTERS ───────────────────────────────────────────────────
   get loginForm_username() { return this.loginForm.get('username'); }
   get loginForm_password() { return this.loginForm.get('password'); }
   get forgotForm_email()   { return this.forgotForm.get('email'); }
@@ -61,8 +71,7 @@ export class Login {
   get resetForm_new()      { return this.resetForm.get('newPassword'); }
   get resetForm_confirm()  { return this.resetForm.get('confirmPassword'); }
 
-  // ── MÉTODOS DE NAVEGACIÓN — NUEVO ────────────────────────────
-
+  // ── UI ────────────────────────────────────────────────────────
   togglePassword() {
     this.showPassword.update(v => !v);
   }
@@ -71,14 +80,19 @@ export class Login {
     this.currentView.set(view);
     this.errorMessage.set('');
     this.successMessage.set('');
+
+    // limpiar formularios
+    this.loginForm.reset();
+    this.forgotForm.reset();
+    this.verifyForm.reset();
+    this.resetForm.reset();
   }
 
-  // ── SUBMIT LOGIN ──────────────────────────────────
+  // ── LOGIN ─────────────────────────────────────────────────────
   onSubmit() {
     if (this.loginForm.invalid) return;
 
-    this.isLoading.set(true);
-    this.errorMessage.set('');
+    this.startLoading();
 
     const { username, password, rememberMe } = this.loginForm.value;
 
@@ -86,27 +100,25 @@ export class Login {
       username,
       password,
       remember_me: rememberMe
-  
     }).subscribe({
       next: (response) => {
         localStorage.setItem('access_token', response.access);
         localStorage.setItem('refresh_token', response.refresh);
-        this.isLoading.set(false);
+        this.stopLoading();
         this.router.navigate(['/home']);
       },
       error: () => {
-        this.isLoading.set(false);
+        this.stopLoading();
         this.errorMessage.set('Usuario o contraseña incorrectos.');
       }
     });
   }
 
-  // ── SUBMIT FORGOT PASSWORD ───────────────────────────
+  // ── FORGOT PASSWORD ───────────────────────────────────────────
   onForgotSubmit() {
     if (this.forgotForm.invalid) return;
 
-    this.isLoading.set(true);
-    this.errorMessage.set('');
+    this.startLoading();
 
     const { email } = this.forgotForm.value;
 
@@ -114,12 +126,12 @@ export class Login {
       email
     }).subscribe({
       next: () => {
-        this.isLoading.set(false);
+        this.stopLoading();
         localStorage.setItem('reset_email', email);
         this.setView('verify');
       },
       error: (err) => {
-        this.isLoading.set(false);
+        this.stopLoading();
         this.errorMessage.set(
           err.error?.email?.[0] || 'No se pudo enviar el código.'
         );
@@ -127,14 +139,20 @@ export class Login {
     });
   }
 
-  // ── SUBMIT VERIFY OTP ─────────────────────────────────
+  // ── VERIFY OTP ────────────────────────────────────────────────
   onVerifySubmit() {
     if (this.verifyForm.invalid) return;
 
-    this.isLoading.set(true);
-    this.errorMessage.set('');
-
     const email = localStorage.getItem('reset_email');
+
+    if (!email) {
+      this.errorMessage.set('Sesión expirada. Volvé a intentar.');
+      this.setView('forgot');
+      return;
+    }
+
+    this.startLoading();
+
     const { code } = this.verifyForm.value;
 
     this.http.post<any>('http://localhost:8000/api/verify-otp/', {
@@ -142,26 +160,32 @@ export class Login {
       code
     }).subscribe({
       next: () => {
-        this.isLoading.set(false);
+        this.stopLoading();
         localStorage.setItem('reset_code', code);
         this.setView('reset');
       },
       error: () => {
-        this.isLoading.set(false);
+        this.stopLoading();
         this.errorMessage.set('Código inválido o expirado.');
       }
     });
   }
 
-  // ── SUBMIT RESET PASSWORD  ────────────────────────────
+  // ── RESET PASSWORD ────────────────────────────────────────────
   onResetSubmit() {
     if (this.resetForm.invalid) return;
 
-    this.isLoading.set(true);
-    this.errorMessage.set('');
-
     const email = localStorage.getItem('reset_email');
     const code = localStorage.getItem('reset_code');
+
+    if (!email || !code) {
+      this.errorMessage.set('Sesión expirada. Volvé a intentar.');
+      this.setView('forgot');
+      return;
+    }
+
+    this.startLoading();
+
     const { newPassword, confirmPassword } = this.resetForm.value;
 
     this.http.post<any>('http://localhost:8000/api/reset-password/', {
@@ -171,7 +195,7 @@ export class Login {
       confirm_password: confirmPassword
     }).subscribe({
       next: () => {
-        this.isLoading.set(false);
+        this.stopLoading();
         localStorage.removeItem('reset_email');
         localStorage.removeItem('reset_code');
 
@@ -179,7 +203,7 @@ export class Login {
         setTimeout(() => this.setView('login'), 2500);
       },
       error: () => {
-        this.isLoading.set(false);
+        this.stopLoading();
         this.errorMessage.set('No se pudo restablecer la contraseña.');
       }
     });
